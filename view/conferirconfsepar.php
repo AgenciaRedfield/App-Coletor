@@ -454,7 +454,7 @@ if ($nrocarga <= 0) {
   // ==========================
   // RESUMO (stub inicial)
   // ==========================
-  function carregarInfoLote() {
+  function carregarInfoLote(autoFinalizar = false) {
     $.post('controller/confseparcontroller.php', {
       action: 'InfoLoteConfsepar',
       seqlote: SEQLOTE,
@@ -485,6 +485,13 @@ if ($nrocarga <= 0) {
 
       estado.itensTotalLinha = Number(cxSolic || 0);
       atualizarProgressoLinha();
+
+      // Se todas as caixas foram conferidas, auto-sugere a finalização (se foi solicitado autoFinalizar)
+      if (autoFinalizar && estado.itensTotalLinha > 0 && estado.itensFinalizadosLinha >= estado.itensTotalLinha) {
+        setTimeout(() => {
+          confsepar_pedirConfirmacaoFinalizar();
+        }, 1200);
+      }
     });
   }
 
@@ -805,7 +812,8 @@ if ($nrocarga <= 0) {
       }
 
       // Chama a querie infoLote novamente pra manter em sincronismo com o banco DB
-      carregarInfoLote();
+      // E aciona a flag true para validar se já atingiu 100% (para abrir o modal de finalização)
+      carregarInfoLote(true);
 
       setStatus(resp.msg || 'Item lido e conferido com sucesso.', resp.ico || 'ok');
       playSfx(resp && resp.sfx ? resp.sfx : 'success');
