@@ -1,0 +1,17 @@
+{"ts":"2026-03-04 16:11:00","epoch":1772651460,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 16:16:34","epoch":1772651794,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 16:16:51","epoch":1772651811,"event":"INICIO_LOTE","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-03-04 16:24:26","epoch":1772652266,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 16:32:45","epoch":1772652765,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 16:42:09","epoch":1772653329,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 16:42:29","epoch":1772653349,"event":"INICIO_LOTE","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-03-04 17:07:58","epoch":1772654878,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 17:15:45","epoch":1772655345,"event":"INICIO_LOTE","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-03-04 17:15:57","epoch":1772655357,"event":"LE_MAPA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"codmapa":"69272757","nrocarga":891946,"seqlote":1,"nroquebra":1,"coddepositante":0}}
+{"ts":"2026-03-04 17:42:13","epoch":1772656933,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 17:42:25","epoch":1772656945,"event":"INICIO_LOTE","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-03-04 17:42:40","epoch":1772656960,"event":"LE_MAPA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"codmapa":"69272757","nrocarga":891946,"seqlote":1,"nroquebra":1,"coddepositante":0}}
+{"ts":"2026-03-04 22:22:56","epoch":1772673776,"event":"INICIO_CARGA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272757,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-03-04 22:23:45","epoch":1772673825,"event":"INICIO_LOTE","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-03-04 22:24:00","epoch":1772673840,"event":"LE_MAPA_OK","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"codmapa":"69272757","nrocarga":891946,"seqlote":1,"nroquebra":1,"coddepositante":0}}
+{"ts":"2026-03-04 22:24:37","epoch":1772673877,"event":"CONSULTA_QR_GS1","nrocarga":891946,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqcontroletq":69272757,"gs1":"(01)17898024450112(3103)004850(3203)004800(30)0006","codprodutivo":1751,"ret":"SUCESSO","msg":"Etiqueta lida e confirmada"}}

@@ -1,0 +1,22 @@
+{"ts":"2026-02-27 11:29:26","epoch":1772202566,"event":"INICIO_CARGA_QR","nrocarga":891934,"codprodutivo":"34381","nome":"DIVONZI.TI","payload":{"origem":"inicioconfsepar","qr":69272616}}
+{"ts":"2026-02-27 11:30:04","epoch":1772202604,"event":"INICIO_CARGA_QR","nrocarga":891934,"codprodutivo":"34381","nome":"DIVONZI.TI","payload":{"origem":"inicioconfsepar","qr":69272616}}
+{"ts":"2026-02-27 12:14:28","epoch":1772205268,"event":"INICIO_CARGA_QR","nrocarga":891934,"codprodutivo":"34381","nome":"DIVONZI.TI","payload":{"origem":"inicioconfsepar","qr":69272617}}
+{"ts":"2026-02-27 12:36:06","epoch":1772206566,"event":"INICIO_CARGA_QR","nrocarga":891934,"codprodutivo":"34381","nome":"DIVONZI.TI","payload":{"origem":"inicioconfsepar","qr":69272617}}
+{"ts":"2026-02-27 13:05:26","epoch":1772208326,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:05:39","epoch":1772208339,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:11:18","epoch":1772208678,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:20:56","epoch":1772209256,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:21:01","epoch":1772209261,"event":"INICIO_LOTE","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-02-27 13:22:05","epoch":1772209325,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:31:52","epoch":1772209912,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:32:38","epoch":1772209958,"event":"INICIO_LOTE","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-02-27 13:33:55","epoch":1772210035,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:33:55","epoch":1772210035,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:34:06","epoch":1772210046,"event":"INICIO_LOTE","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-02-27 13:35:11","epoch":1772210111,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:35:50","epoch":1772210150,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 13:35:53","epoch":1772210153,"event":"INICIO_LOTE","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-02-27 14:15:59","epoch":1772212559,"event":"INICIO_CARGA_OK","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"origem":"inicioconfsepar","qr":69272614,"nrocarga_manual":0,"seqlote_manual":0}}
+{"ts":"2026-02-27 14:16:03","epoch":1772212563,"event":"INICIO_LOTE","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqlote":1}}
+{"ts":"2026-02-27 14:24:54","epoch":1772213094,"event":"CONSULTA_QR_GS1","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqcontroletq":891934,"gs1":"(01)17894904005557(3101)009850(3303)010243(30)0006","codprodutivo":1751,"ret":"ERRO","msg":"DUN  PESO "}}
+{"ts":"2026-02-27 14:24:54","epoch":1772213094,"event":"CONSULTA_QR_GS1","nrocarga":891934,"codprodutivo":"1751","nome":"TI MEGAG","payload":{"seqcontroletq":891934,"gs1":"(01)17894904005557(3101)009850(3303)010243(30)0006","codprodutivo":1751,"ret":"ERRO","msg":"DUN  PESO "}}
