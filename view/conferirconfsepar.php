@@ -278,9 +278,14 @@ if ($nrocarga <= 0) {
           </div>
         </div>
         <h4 class="fw-bold mb-3 text-dark">Finalizar Quebra?</h4>
-        <p class="text-muted mb-4" style="font-size: 0.95rem;">Tem certeza que deseja concluir a conferência desta
-          quebra
-          definitivamente?</p>
+        <p class="text-muted mb-4" style="font-size: 0.95rem;">Tem certeza que deseja concluir a conferência desta quebra definitivamente?</p>
+        
+        <div class="mb-4 text-start">
+          <label class="form-label fw-bold text-muted small"><i class="bi bi-printer me-1"></i> Selecione a Impressora</label>
+          <select id="selectImpressoraFinalizar" class="form-select form-select-lg shadow-sm border-2">
+            <option value="">Carregando impressoras...</option>
+          </select>
+        </div>
         <div class="d-flex gap-2 justify-content-center mt-2">
           <button type="button" class="btn btn-light px-4 py-2 flex-grow-1 fw-bold text-secondary border"
             data-bs-dismiss="modal">Cancelar</button>
@@ -970,7 +975,9 @@ if ($nrocarga <= 0) {
     $.post('controller/confseparcontroller.php', {
       action: 'IniciaLetraConfsepar',
       letra: LETRA_PKG,
-      codlinhasepar: COD_LINHA
+      codlinhasepar: COD_LINHA,
+      seqlote: SEQLOTE,
+      nroquebra: NROQUEBRA
     }, function (resp) {
       try {
         if (typeof resp === 'string') resp = JSON.parse(resp);
@@ -1001,25 +1008,69 @@ if ($nrocarga <= 0) {
       alert('Existe divergência pendente de autorização. Finalize/autorize antes de encerrar o lote.');
       return;
     }
+
+    // Carrega impressoras antes de mostrar o modal
+    const selectImp = document.getElementById('selectImpressoraFinalizar');
+    selectImp.innerHTML = '<option value="">Carregando impressoras...</option>';
+
+    $.post('controller/confseparcontroller.php', {
+      action: 'ListarPrintersConfsepar'
+    }, function (resp) {
+      try {
+        if (typeof resp === 'string') resp = JSON.parse(resp);
+      } catch (e) { }
+
+      if (resp && resp.status === 200 && resp.itens && resp.itens.length > 0) {
+        let html = '<option value="">Selecione uma impressora</option>';
+        resp.itens.forEach(function (imp) {
+          // Ajustar as chaves de acordo com o retorno da view megag_vw_cad_impressorawms
+          const id = imp.SEQPONTOIMPRESSAO || imp.seqpontoimpressao || '';
+          const nome = imp.DESCRICAO || imp.descricao || '';
+          html += `<option value="${id}">${nome}</option>`;
+        });
+        selectImp.innerHTML = html;
+        
+        // Se houver apenas uma, pré-seleciona
+        if (resp.itens.length === 1) {
+          selectImp.selectedIndex = 1;
+        }
+      } else {
+        selectImp.innerHTML = '<option value="">Nenhuma impressora disponível</option>';
+      }
+    }).fail(function () {
+      selectImp.innerHTML = '<option value="">Erro ao carregar impressoras</option>';
+    });
+
     const modalConfirm = new bootstrap.Modal(document.getElementById('modalConfirmarFinalizar'));
     modalConfirm.show();
   }
 
   function confsepar_finalizarLoteConfirmado() {
+    const printerId = document.getElementById('selectImpressoraFinalizar').value;
+    if (!printerId) {
+      alert('Selecione uma impressora para imprimir a etiqueta e finalizar.');
+      return;
+    }
+
     const modalEl = document.getElementById('modalConfirmarFinalizar');
     const modalObj = bootstrap.Modal.getInstance(modalEl);
     if (modalObj) modalObj.hide();
 
     // Pequeno delay para a animação do modal fechar antes de processar
     setTimeout(() => {
-      confsepar_finalizarLote();
+      confsepar_finalizarLote('', '', printerId);
     }, 150);
   }
 
-  function confsepar_finalizarLote(usuarioGestor = '', senhaGestor = '') {
+  function confsepar_finalizarLote(usuarioGestor = '', senhaGestor = '', seqpontoimpressao = 0) {
     if (estado && estado.precisaAutorizacao) {
       alert('Existe divergência pendente de autorização. Finalize/autorize antes de encerrar o lote.');
       return;
+    }
+
+    // Se não veio printerId por argumento (ex: vindo do modal de gestor), tenta pegar do select
+    if (!seqpontoimpressao) {
+      seqpontoimpressao = document.getElementById('selectImpressoraFinalizar').value;
     }
 
     setStatus('Finalizando lote...', 'info');
@@ -1027,6 +1078,7 @@ if ($nrocarga <= 0) {
       action: 'FinalizaLoteConfsepar',
       seqlote: SEQLOTE,
       nroquebra: NROQUEBRA,
+      seqpontoimpressao: seqpontoimpressao,
       usuarioGestor: usuarioGestor,
       senhaGestor: senhaGestor
     }, function (resp) {

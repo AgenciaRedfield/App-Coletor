@@ -50,6 +50,16 @@ if (!fnValidaSessao()) {
         </div>
       </div>
 
+      <div class="card shadow-sm border-0 mb-3 card-menu"
+           onclick="window.location.href='index.php?page=inicioentradaestoque'"
+           style="border-radius:12px; cursor:pointer;">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-box-seam fs-1 mb-2 text-primary"></i>
+          <div class="fw-semibold">Entrada de Estoque</div>
+          <div class="text-muted" style="font-size:13px;">Iniciar entrada de produtos</div>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
