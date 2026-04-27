@@ -557,10 +557,20 @@ class ConfseparController
             $this->json(['status' => 401, 'ret' => 'ERRO', 'msg' => 'Sessão inválida. Faça login novamente.']);
         }
 
-        if ($v_seqcontroletq > 0) {
+        if ($v_nrocarga_manual > 0) {
+            $resultado = $this->model->IniciaCarga($v_nrocarga_manual, $v_codprodutivo);
+            if (isset($resultado['status']) && $resultado['status'] == 200) {
+                $resultado['v_nrocarga'] = $v_nrocarga_manual;
+            } elseif (
+                $v_seqcontroletq > 0
+                && isset($resultado['msg'])
+                && stripos((string) $resultado['msg'], 'encontrad') !== false
+            ) {
+                $resultado = $this->model->IniciaCargaPorQr($v_seqcontroletq, $v_codprodutivo);
+            }
+        } elseif ($v_seqcontroletq > 0) {
             $resultado = $this->model->IniciaCargaPorQr($v_seqcontroletq, $v_codprodutivo);
         } else {
-            // Manual
             $resultado = $this->model->IniciaLote($v_nrocarga_manual, $v_seqlote_manual, $v_nroquebra_manual, $v_codprodutivo);
             if (isset($resultado['status']) && $resultado['status'] == 200) {
                 $resultado['v_nrocarga'] = $v_nrocarga_manual;
@@ -748,6 +758,8 @@ class ConfseparController
         if ($letra === '') {
             $letra = trim((string) ($_POST['codlinhasepar'] ?? ''));
         }
+        $seqlote = (int) ($_POST['seqlote'] ?? $_SESSION['confsepar']['seqlote'] ?? 0);
+        $nroquebra = (int) ($_POST['nroquebra'] ?? $_SESSION['confsepar']['nroquebra'] ?? 0);
 
         if ($nrocarga <= 0) {
             $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Carga não definida na sessão (confsepar)']);
@@ -761,16 +773,24 @@ class ConfseparController
             $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Informe a letra/linha']);
         }
 
-        $resultado = $this->model->IniciaLetra($nrocarga, $letra, $codprodutivo);
+        if ($seqlote <= 0) {
+            $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Lote não informado']);
+        }
+
+        $resultado = $this->model->IniciaLetra($nrocarga, $letra, $codprodutivo, $seqlote, $nroquebra);
 
         if (isset($resultado['tiporet']) && strtoupper($resultado['tiporet']) === 'S') {
             $_SESSION['confsepar']['letra'] = $letra;
             $_SESSION['confsepar']['codlinhasepar'] = (int) $letra;
+            $_SESSION['confsepar']['seqlote'] = $seqlote;
+            $_SESSION['confsepar']['nroquebra'] = $nroquebra;
             $_SESSION['confsepar']['dt_inicio_letra'] = time();
 
             confsepar_log_event($nrocarga, 'INICIO_LETRA', [
                 'letra' => $letra,
-                'codlinhasepar' => (int) $letra
+                'codlinhasepar' => (int) $letra,
+                'seqlote' => $seqlote,
+                'nroquebra' => $nroquebra
             ]);
         }
 
@@ -804,10 +824,12 @@ class ConfseparController
 
         if (isset($resultado['tiporet']) && strtoupper($resultado['tiporet']) === 'S') {
             $_SESSION['confsepar']['seqlote'] = $seqlote;
+            $_SESSION['confsepar']['nroquebra'] = $nroquebra;
             $_SESSION['confsepar']['dt_inicio_lote'] = time();
 
             confsepar_log_event($nrocarga, 'INICIO_LOTE', [
-                'seqlote' => $seqlote
+                'seqlote' => $seqlote,
+                'nroquebra' => $nroquebra
             ]);
         }
 
@@ -891,25 +913,7 @@ class ConfseparController
             $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Letra/linha não informada']);
         }
 
-        $plsql = "
-            BEGIN
-                " . DB_WEBSCHEMA . ".megag_pkg_confsepar.proc_finaliza_letra(
-                    :v_nrocarga,
-                    :v_letra,
-                    :v_codprodutivo,
-                    :s_sfx,
-                    :s_ico,
-                    :s_tiporet,
-                    :s_msg
-                );
-            END;
-        ";
-
-        $resultado = $this->execProcOut($plsql, [
-            ':v_nrocarga' => $nrocarga,
-            ':v_letra' => $letra,
-            ':v_codprodutivo' => $codprodutivo,
-        ]);
+        $resultado = $this->model->FinalizaLetra($nrocarga, $letra, $codprodutivo);
 
         if (isset($resultado['tiporet']) && strtoupper($resultado['tiporet']) === 'S') {
             confsepar_log_event($nrocarga, 'FINALIZA_LETRA', [
@@ -939,6 +943,7 @@ class ConfseparController
         $codprodutivo = (string) ($_SESSION['usuario']['codprodutivo'] ?? '');
         $seqlote = (int) ($_POST['seqlote'] ?? 0);
         $nroquebra = (int) ($_POST['nroquebra'] ?? $_SESSION['confsepar']['mapa']['nroquebra'] ?? 0);
+        $seqpontoimpressao = trim((string) ($_POST['seqpontoimpressao'] ?? ''));
 
         $usuarioGestor = trim((string) ($_POST['usuarioGestor'] ?? ''));
         $senhaGestor = trim((string) ($_POST['senhaGestor'] ?? ''));
@@ -955,7 +960,11 @@ class ConfseparController
             $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Lote não informado']);
         }
 
-        $resultado = $this->model->FinalizaLote($nrocarga, $seqlote, $nroquebra, $codprodutivo, $usuarioGestor, $senhaGestor);
+        if ($seqpontoimpressao === '') {
+            $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Selecione uma impressora para finalizar.']);
+        }
+
+        $resultado = $this->model->FinalizaLote($nrocarga, $seqlote, $nroquebra, $seqpontoimpressao, $codprodutivo, $usuarioGestor, $senhaGestor);
 
         if (isset($resultado['tiporet']) && strtoupper($resultado['tiporet']) === 'S') {
             confsepar_log_event($nrocarga, 'FINALIZA_LOTE', [
@@ -1115,6 +1124,8 @@ class ConfseparController
 
         $peso = (float) str_replace(',', '.', (string) ($_POST['peso'] ?? '0'));
         $qtd = (int) ($_POST['qtd'] ?? 0);
+        $seqproduto = (int) ($_POST['seqproduto'] ?? 0);
+        $descProduto = trim((string) ($_POST['desc_produto'] ?? $_POST['produto'] ?? ''));
 
         if ($nrocarga <= 0) {
             $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Carga não definida na sessão (confsepar)']);
@@ -1140,7 +1151,7 @@ class ConfseparController
             $qtd = 1;
         }
 
-        $resultado = $this->model->ConfereItem($nrocarga, $letra, $etiqueta, $codprodutivo, $peso, $qtd);
+        $resultado = $this->model->ConfereItem($nrocarga, $letra, $etiqueta, $codprodutivo, $peso, $qtd, $seqproduto, $descProduto);
 
         confsepar_log_event($nrocarga, 'CONFERE_ITEM', [
             'letra' => $letra,
@@ -1470,6 +1481,21 @@ class ConfseparController
         echo "</body></html>";
         exit();
     }
+
+    public function ListarPrintersConfsepar()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Requisição inválida']);
+        }
+
+        $nrocarga = (int) ($_SESSION['confsepar']['nrocarga'] ?? 0);
+        if ($nrocarga <= 0) {
+            $this->json(['status' => 400, 'ret' => 'ERRO', 'msg' => 'Sessão inválida (carga não definida)']);
+        }
+
+        $ret = $this->model->ListarPrinters($nrocarga);
+        $this->json($ret);
+    }
 }
 
 // =================== ROTAS ===================
@@ -1555,6 +1581,8 @@ if (isset($_POST['action'])) {
         $c->FinalizaItem();
     if ($_POST['action'] === 'LogEventoConfsepar')
         $c->LogEvento();
+    if ($_POST['action'] === 'ListarPrintersConfsepar')
+        $c->ListarPrintersConfsepar();
 }
 
 // Export via GET (abre nova aba)

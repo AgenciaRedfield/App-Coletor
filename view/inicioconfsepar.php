@@ -22,7 +22,7 @@
 
         <div class="mb-3">
           <input inputmode="numeric" class="form-control app-input text-center fw-bold text-primary"
-            id="v_seqcontroletq" name="v_seqcontroletq" placeholder="Escaneie o QR Code"
+            id="v_seqcontroletq" name="v_seqcontroletq" placeholder="Carga ou QR Code"
             style="height: 64px; font-size: 1.25rem;" autofocus>
         </div>
 
@@ -69,7 +69,7 @@
     $.post('controller/confseparcontroller.php', {
       action: 'IniciaCargaConfsepar',
       v_seqcontroletq: qr,
-      v_nrocarga: '',
+      v_nrocarga: qr,
       v_seqlote: ''
     }, function (resp) {
       try { if (typeof resp === 'string') resp = JSON.parse(resp); } catch (e) { }

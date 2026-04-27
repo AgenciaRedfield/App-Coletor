@@ -269,6 +269,12 @@ class ConfseparModel
 
     public function ItemTelaConfsepar(int $nrocarga, string $etiqueta, ?float $pesoReal = null, ?int $qtdReal = null): array
     {
+        return [
+            'status' => 410,
+            'ret' => 'ERRO',
+            'msg' => 'fn_item_tela não existe na SPEC atual. Use proc_leitura_qr_gs1 no fluxo de QR + GS1.'
+        ];
+        /*
         try {
             // fn_item_tela retorna SYS_REFCURSOR
             $plsql = "
@@ -326,6 +332,7 @@ class ConfseparModel
                 'msg' => $e->getMessage(),
             ];
         }
+        */
     }
 
     /**
@@ -466,7 +473,7 @@ class ConfseparModel
     /**
      * Inicia a conferência de uma letra (proc_inicia_letra)
      */
-    public function IniciaLetra(int $nrocarga, string $letra, int $codprodutivo): array
+    public function IniciaLetra(int $nrocarga, string $letra, int $codprodutivo, int $seqlote, int $nroquebra): array
     {
         try {
             $sfx = '';
@@ -476,9 +483,10 @@ class ConfseparModel
 
             $sql = "
                 BEGIN
-                    " . DB_WEBSCHEMA . ".megag_pkg_confsepar.proc_inicia_letra(
+                    " . DB_WEBSCHEMA . ".megag_pkg_confsepar.proc_inicia_lotequebra(
                         :v_nrocarga,
-                        :v_letra,
+                        :v_seqlote,
+                        :v_nroquebra,
                         :v_codprodutivo,
                         :s_sfx,
                         :s_ico,
@@ -491,7 +499,8 @@ class ConfseparModel
             $stmt = $this->conn->prepare($sql);
 
             $stmt->bindValue(':v_nrocarga', $nrocarga, PDO::PARAM_INT);
-            $stmt->bindValue(':v_letra', $letra, PDO::PARAM_STR);
+            $stmt->bindValue(':v_seqlote', $seqlote, PDO::PARAM_INT);
+            $stmt->bindValue(':v_nroquebra', $nroquebra, PDO::PARAM_INT);
             $stmt->bindValue(':v_codprodutivo', $codprodutivo, PDO::PARAM_INT);
 
             $stmt->bindParam(':s_sfx', $sfx, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
@@ -537,65 +546,43 @@ class ConfseparModel
      */
     public function FinalizaLetra(int $nrocarga, string $letra, int $codprodutivo): array
     {
+        return [
+            'status' => 410,
+            'ret' => 'ERRO',
+            'tiporet' => 'E',
+            'sfx' => 'error',
+            'ico' => 'warning',
+            'msg' => 'proc_finaliza_letra não existe na SPEC atual. Use FinalizaLoteConfsepar/proc_finaliza_lotequebra.'
+        ];
+    }
+
+    /**
+     * Lista pontos de impressão (impressoras) disponíveis para a carga.
+     */
+    public function ListarPrinters(int $nrocarga): array
+    {
         try {
-            $sfx = '';
-            $ico = '';
-            $tiporet = '';
-            $msg = '';
-
             $sql = "
-                BEGIN
-                    " . DB_WEBSCHEMA . ".megag_pkg_confsepar.proc_finaliza_letra(
-                        :v_nrocarga,
-                        :v_letra,
-                        :v_codprodutivo,
-                        :s_sfx,
-                        :s_ico,
-                        :s_tiporet,
-                        :s_msg
-                    );
-                END;
+                select e.*
+                from consinco.megag_vw_cad_impressorawms e
+                where e.nroempresa = (select x.nroempresa from consinco.mrl_cargaexped x where x.nrocarga = :nrocarga and rownum = 1)
             ";
-
             $stmt = $this->conn->prepare($sql);
-
-            $stmt->bindValue(':v_nrocarga', $nrocarga, PDO::PARAM_INT);
-            $stmt->bindValue(':v_letra', $letra, PDO::PARAM_STR);
-            $stmt->bindValue(':v_codprodutivo', $codprodutivo, PDO::PARAM_INT);
-
-            $stmt->bindParam(':s_sfx', $sfx, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
-            $stmt->bindParam(':s_ico', $ico, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
-            $stmt->bindParam(':s_tiporet', $tiporet, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 5);
-            $stmt->bindParam(':s_msg', $msg, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 2000);
-
+            $stmt->bindValue(':nrocarga', $nrocarga, PDO::PARAM_INT);
             $stmt->execute();
 
-            if (strtoupper(trim($tiporet)) === 'S') {
-                return [
-                    'status' => 200,
-                    'ret' => 'SUCESSO',
-                    'tiporet' => $tiporet,
-                    'sfx' => $sfx,
-                    'ico' => $ico,
-                    'msg' => $msg
-                ];
-            }
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return [
-                'status' => 400,
-                'ret' => 'ERRO',
-                'tiporet' => $tiporet ?: 'E',
-                'sfx' => $sfx ?: 'error',
-                'ico' => $ico ?: 'warning',
-                'msg' => $msg ?: 'Falha ao finalizar letra'
+                'status' => 200,
+                'ret' => 'SUCESSO',
+                'nrocarga_used' => $nrocarga,
+                'itens' => $rows
             ];
         } catch (PDOException $e) {
             return [
                 'status' => 500,
                 'ret' => 'ERRO',
-                'tiporet' => 'E',
-                'sfx' => 'error',
-                'ico' => 'danger',
                 'msg' => $e->getMessage()
             ];
         }
@@ -604,7 +591,7 @@ class ConfseparModel
     /**
      * FINALIZA O LOTE (proc_finaliza_lote)
      */
-    public function FinalizaLote(int $nrocarga, int $seqlote, int $nroquebra, string $codprodutivo, string $usuario = '', string $senha = ''): array
+    public function FinalizaLote(int $nrocarga, int $seqlote, int $nroquebra, string $seqpontoimpressao, string $codprodutivo, string $usuario = '', string $senha = ''): array
     {
         try {
             $indrequersenha = '';
@@ -619,6 +606,7 @@ class ConfseparModel
                         :v_nrocarga,
                         :v_seqlote,
                         :v_nroquebra,
+                        :v_seqpontoimpressao,
                         :v_codprodutivo,
                         :v_usuario,
                         :v_senha,
@@ -636,6 +624,7 @@ class ConfseparModel
             $stmt->bindValue(':v_nrocarga', $nrocarga, PDO::PARAM_INT);
             $stmt->bindValue(':v_seqlote', $seqlote, PDO::PARAM_INT);
             $stmt->bindValue(':v_nroquebra', $nroquebra, PDO::PARAM_INT);
+            $stmt->bindValue(':v_seqpontoimpressao', $seqpontoimpressao, PDO::PARAM_STR);
             $stmt->bindValue(':v_codprodutivo', $codprodutivo, PDO::PARAM_STR);
             $stmt->bindValue(':v_usuario', $usuario, PDO::PARAM_STR);
             $stmt->bindValue(':v_senha', $senha, PDO::PARAM_STR);
@@ -691,9 +680,22 @@ class ConfseparModel
         string $etiqueta,
         int $codprodutivo,
         float $pesoInformado,
-        int $qtdInformada
+        int $qtdInformada,
+        ?int $seqproduto = null,
+        ?string $descProduto = null
     ): array {
         try {
+            if ($seqproduto === null || $seqproduto <= 0) {
+                return [
+                    'status' => 400,
+                    'ret' => 'ERRO',
+                    'tiporet' => 'E',
+                    'sfx' => 'error',
+                    'ico' => 'warning',
+                    'msg' => 'Produto não informado para proc_confere_item.'
+                ];
+            }
+
             $sfx = '';
             $ico = '';
             $tiporet = '';
@@ -708,6 +710,8 @@ class ConfseparModel
                         :v_codprodutivo,
                         :v_peso_informado,
                         :v_qtd_informada,
+                        :v_seqproduto,
+                        :v_desc_produto,
                         :s_sfx,
                         :s_ico,
                         :s_tiporet,
@@ -725,6 +729,8 @@ class ConfseparModel
 
             $stmt->bindValue(':v_peso_informado', number_format($pesoInformado, 3, '.', ''), PDO::PARAM_STR);
             $stmt->bindValue(':v_qtd_informada', $qtdInformada, PDO::PARAM_INT);
+            $stmt->bindValue(':v_seqproduto', $seqproduto, PDO::PARAM_INT);
+            $stmt->bindValue(':v_desc_produto', (string) ($descProduto ?? ''), PDO::PARAM_STR);
 
             $stmt->bindParam(':s_sfx', $sfx, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
             $stmt->bindParam(':s_ico', $ico, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
@@ -786,15 +792,11 @@ class ConfseparModel
      */
     public function Codbar(int $nrocarga): array
     {
-        $plsql = "
-        BEGIN
-            :v_rc := " . DB_WEBSCHEMA . ".megag_pkg_confsepar.fn_codbar(:p_nrocarga);
-        END;
-    ";
-
-        return $this->fetchRefCursor($plsql, [
-            ':p_nrocarga' => $nrocarga
-        ], ':v_rc');
+        return [
+            'status' => 410,
+            'ret' => 'ERRO',
+            'msg' => 'fn_codbar não existe na SPEC atual.'
+        ];
     }
 
     /**
@@ -972,6 +974,7 @@ class ConfseparModel
 
             // OUTs
             $o_dun = '';
+            $o_peso_kg = '';
             $o_seqproduto = '';
             $o_qtd_solic = '';
             $o_qtd_sep = '';
@@ -987,6 +990,7 @@ class ConfseparModel
                         :p_coddepositante,
                         :p_gs1,
                         :o_dun,
+                        :o_peso_kg,
                         :o_seqproduto,
                         :o_qtd_solic,
                         :o_qtd_sep,
@@ -1013,6 +1017,7 @@ class ConfseparModel
 
             // OUTs (use string p/ evitar dor com OCI)
             $stmt->bindParam(':o_dun', $o_dun, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 50);
+            $stmt->bindParam(':o_peso_kg', $o_peso_kg, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 50);
             $stmt->bindParam(':o_seqproduto', $o_seqproduto, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 50);
             $stmt->bindParam(':o_qtd_solic', $o_qtd_solic, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 50);
             $stmt->bindParam(':o_qtd_sep', $o_qtd_sep, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 50);
@@ -1039,6 +1044,7 @@ class ConfseparModel
 
                 'gs1' => [
                     'dun' => ($o_dun !== '' ? (string) $o_dun : null),
+                    'peso_kg' => ($o_peso_kg !== '' ? (float) $o_peso_kg : null),
                     'seqproduto' => ($o_seqproduto !== '' ? (int) $o_seqproduto : null),
                     'qtd_solic' => ($o_qtd_solic !== '' ? (float) $o_qtd_solic : null),
                     'qtd_sep' => ($o_qtd_sep !== '' ? (float) $o_qtd_sep : null),
